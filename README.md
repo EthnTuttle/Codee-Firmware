@@ -57,3 +57,15 @@ esptool write_flash 0x0 Codee-Firmware.bin
 Alternatively, you can also do so using [CircuitBlocks](https://code.circuitmess.com/) by
 logging in, clicking the "Restore Firmware" button in the top-right corner, and following the
 on-screen instructions.
+
+# Maintaining assets
+
+JigHWTest compares a byte-sum of every file under `spiffs_image/` against the
+checksum table in `main/src/JigHWTest/SPIFFSChecksum.hpp`. After adding, removing,
+or editing assets, you must regenerate it:
+
+```shell
+tools/spiffs_checksums.py --write
+```
+
+Check-only mode (`tools/spiffs_checksums.py`) exits non-zero if the table is stale.
