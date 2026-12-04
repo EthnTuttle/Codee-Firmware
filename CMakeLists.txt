@@ -7,6 +7,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(IDF_TARGET esp32s3)
 
+option(CODEE_SIM "Build the QEMU simulation target (hardware peripherals stubbed)" OFF)
+if(CODEE_SIM)
+    message(STATUS "CODEE_SIM enabled: building for QEMU, hardware drivers stubbed")
+    add_compile_definitions(CODEE_SIM=1)
+endif()
+
 add_compile_definitions("LV_TICK_CUSTOM_SYS_TIME_EXPR=(esp_timer_get_time() / 1000LL)")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)

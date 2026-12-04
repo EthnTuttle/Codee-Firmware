@@ -37,6 +37,7 @@ void init(){
 	auto settings = new Settings();
 	Services.set(Service::Settings, settings);
 
+#ifndef CODEE_SIM
 	if(JigHWTest::checkJig()){
 		printf("Jig\n");
 
@@ -51,6 +52,9 @@ void init(){
 	}else{
 		printf("Hello\n");
 	}
+#else
+	printf("[SIM] Codee QEMU simulation boot\n");
+#endif
 
 	if(!EfuseMeta::check()){
 		while(true){
@@ -97,7 +101,9 @@ void init(){
 
 	auto& canvas = disp->getCanvas();
 	Display::drawFile(canvas, SPIFFS::open("/Splash.raw"), 0, 0, 128, 128);
+#ifndef CODEE_SIM
 	canvas.pushSprite(0, 0);
+#endif
 	bl->fadeIn();
 
 	auto led = new LEDService();
@@ -129,6 +135,10 @@ void init(){
 	battery->begin();
 
 	input->begin();
+
+#ifdef CODEE_SIM
+	printf("[SIM] init complete\n");
+#endif
 }
 
 extern "C" void app_main(void){

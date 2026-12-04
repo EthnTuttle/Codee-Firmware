@@ -4,6 +4,16 @@
 #include "Util/EfuseMeta.h"
 
 Display::Display(bool overrideLatestRev) : canvas(&lgfx){
+#ifdef CODEE_SIM
+	// No panel and no SPI in QEMU. Keep the offscreen canvas so all layout and
+	// game rendering runs exactly as on hardware; flushes are dropped in LVGL.
+	(void) overrideLatestRev;
+	canvas.setColorDepth(lgfx::rgb565_2Byte);
+	canvas.createSprite(128, 128);
+	canvas.fillScreen(TFT_BLACK);
+	return;
+#endif
+
 	uint8_t revision = EfuseMeta::getRev();
 	if(overrideLatestRev){
 		revision = EfuseMeta::getHardcodedRev();
@@ -36,6 +46,9 @@ Display::Display(bool overrideLatestRev) : canvas(&lgfx){
 }
 
 Display::~Display(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	bus.release();
 }
 

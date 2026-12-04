@@ -35,7 +35,14 @@ void LVGL::flush(lv_display_t* disp, const lv_area_t* area, uint8_t* px_map){
 	auto h = (area->y2 - area->y1 + 1);
 	auto data = (uint16_t*) px_map;
 
+#ifdef CODEE_SIM
+	// No panel in QEMU: rendering still happens into the canvas, we just drop
+	// the physical flush. Keeps LVGL's pipeline and dirty-rect logic intact.
+	(void) lgfx;
+	(void) data;
+#else
 	lgfx.pushImage(x, y, w, h, data);
+#endif
 
 	lv_display_flush_ready(disp);
 }

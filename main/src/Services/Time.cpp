@@ -21,6 +21,15 @@ std::tm Time::getTime() const{
 }
 
 void Time::updateFromRTC(){
+#ifdef CODEE_SIM
+	// No BM8563 in QEMU: pin the clock to 2025-01-01 00:00:00 UTC so stats and
+	// day/night logic behave deterministically.
+	static constexpr time_t SimEpoch = 1735689600;
+	time = SimEpoch;
+	updateTime = millis();
+	return;
+#endif
+
 	tm time_tm = rtc.getTime();
 	time = mktime(&time_tm);
 

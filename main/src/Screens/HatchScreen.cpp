@@ -1,4 +1,5 @@
 #include "HatchScreen.h"
+#include "Util/SimLog.h"
 #include "Services/StatsManager.h"
 #include "Util/Services.h"
 #include "Devices/Input.h"
@@ -6,6 +7,7 @@
 #include "PetScreen/PetScreen.h"
 
 HatchScreen::HatchScreen() : queue(4){
+	SIM_LOG("screen: Hatch");
 	lv_obj_set_style_bg_image_src(*this, "S:/Bg/Level1.bin", 0);
 	lv_obj_set_style_bg_image_opa(*this, LV_OPA_COVER, 0);
 

@@ -10,7 +10,15 @@ const std::unordered_map<Input::Button, const char*> Input::PinLabels{
 		{ D,     "D" },
 };
 
-Input::Input(bool invertLogic) : SleepyThreaded(SleepTime, "Input", 2048, 6, 0), invertLogic(invertLogic){
+Input::Input(bool invertLogic) : SleepyThreaded(SleepTime, "Input",
+#ifdef CODEE_SIM
+		// The sim's scan() logs synthetic presses; printf needs more headroom
+		// than the 2 KB the hardware build allocates.
+		4096,
+#else
+		2048,
+#endif
+		6, 0), invertLogic(invertLogic){
 	setupPins();
 }
 
@@ -58,6 +66,39 @@ void Input::sleepyLoop(){
 }
 
 void Input::scan(){
+#ifdef CODEE_SIM
+	// Deterministic synthetic input: cycle A -> B -> C -> D, each held for
+	// 300 ms every 2.5 s. This walks the UI through menus, screens and games.
+	static constexpr uint64_t CycleMs = 2500;
+	static constexpr uint64_t PressMs = 300;
+	static constexpr const char* Names[] = { "A", "B", "C", "D" };
+	static uint64_t lastCycle = (uint64_t) -1;
+	static uint64_t lastBeat = 0;
+
+	const uint64_t now = millis();
+	const uint64_t cycle = now / CycleMs;
+	const int idx = (int) (cycle % 4);
+	const uint64_t pos = now % CycleMs;
+
+	for(int i = 0; i < 4; i++){
+		if(i == idx && pos < PressMs){
+			pressed((Button) i);
+		}else{
+			released((Button) i);
+		}
+	}
+
+	if(cycle != lastCycle){
+		lastCycle = cycle;
+		printf("[SIM] input cycle %llu: press %s\n", (unsigned long long) cycle, Names[idx]);
+	}
+	if(now - lastBeat >= 5000){
+		lastBeat = now;
+		printf("[SIM] alive t=%llu ms\n", (unsigned long long) now);
+	}
+	return;
+#endif
+
 	for(const auto& pair: PinMap){
 		const auto port = pair.first;
 		const auto pin = pair.second;

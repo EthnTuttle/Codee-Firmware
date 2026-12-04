@@ -1,9 +1,11 @@
 #include <algorithm>
+#include "Util/SimLog.h"
 #include "LevelUpScreen.h"
 #include "Util/stdafx.h"
 #include "Screens/PetScreen/PetScreen.h"
 
 LevelUpScreen::LevelUpScreen(uint8_t toLevel){
+	SIM_LOG("screen: LevelUp (to %u)", (unsigned) toLevel);
 	toLevel = std::clamp((int) toLevel, 2, 6)-2;
 	lv_obj_set_style_bg_image_src(*this, Paths[toLevel], 0);
 	lv_obj_set_style_bg_image_opa(*this, LV_OPA_COVER, 0);

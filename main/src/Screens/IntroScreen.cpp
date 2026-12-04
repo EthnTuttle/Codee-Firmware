@@ -1,4 +1,5 @@
 #include "IntroScreen.h"
+#include "Util/SimLog.h"
 #include "Util/Services.h"
 #include "Services/StatsManager.h"
 #include "UIThread.h"
@@ -7,6 +8,7 @@
 #include "PetScreen/PetScreen.h"
 
 IntroScreen::IntroScreen(){
+	SIM_LOG("screen: Intro");
 	lv_obj_set_size(*this, 128, 128);
 
 	gif = new LVGIF(*this, "S:/Anim/Intro");

@@ -2,6 +2,13 @@
 #include "stdafx.h"
 
 bool EfuseMeta::check(){
+#ifdef CODEE_SIM
+	CachedPID = PID;
+	CachedRevision = HWRevision;
+	printf("Cached PID: %d, rev: %d (simulated)\n", CachedPID, CachedRevision);
+	return true;
+#endif
+
 	readPID(CachedPID);
 	readRev(CachedRevision);
 
@@ -46,6 +53,11 @@ void EfuseMeta::log(){
 }
 
 bool EfuseMeta::readPID(uint16_t& pid){
+#ifdef CODEE_SIM
+	pid = PID;
+	return true;
+#endif
+
 	const esp_err_t err = esp_efuse_read_field_blob((const esp_efuse_desc_t**) PID_Blob, &pid, 16);
 	if(err != ESP_OK){
 		return false;
@@ -55,6 +67,11 @@ bool EfuseMeta::readPID(uint16_t& pid){
 }
 
 bool EfuseMeta::readRev(uint8_t& Revision){
+#ifdef CODEE_SIM
+	Revision = HWRevision;
+	return true;
+#endif
+
 	const esp_err_t err = esp_efuse_read_field_blob((const esp_efuse_desc_t**) Rev_Blob, &Revision, 8);
 	if(err != ESP_OK){
 		return false;

@@ -1,4 +1,5 @@
 #include <esp_random.h>
+#include "Util/SimLog.h"
 #include "PetScreen.h"
 #include "Util/Services.h"
 #include "UIThread.h"
@@ -10,6 +11,7 @@
 #include "Screens/Settings/SettingsScreen.h"
 
 PetScreen::PetScreen() : evts(6), statsManager((StatsManager*) Services.get(Service::Stats)), battery((Battery*) Services.get(Service::Battery)){
+	SIM_LOG("screen: Pet");
 	const auto lvl = std::clamp(statsManager->getLevel()-1, 0, 5);
 	lv_obj_set_style_bg_image_src(*this, BgPaths[lvl], 0);
 

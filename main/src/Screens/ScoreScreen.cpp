@@ -1,10 +1,12 @@
 #include "ScoreScreen.h"
+#include "Util/SimLog.h"
 #include "Util/Services.h"
 #include "UIThread.h"
 #include "Screens/PetScreen/PetScreen.h"
 #include "Screens/LevelUpScreen.h"
 
 ScoreScreen::ScoreScreen(Stats statsIncrease) : statsManager((StatsManager*) Services.get(Service::Stats)), statsIncrease(statsIncrease){
+	SIM_LOG("screen: Score");
 	sprintf(bgPath, "S:/Bg/Level%d.bin", statsManager->getLevel());
 	lv_obj_set_style_bg_image_src(*this, bgPath, 0);
 

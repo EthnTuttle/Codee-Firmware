@@ -29,6 +29,10 @@ Power::Power() : evts(6){
 }
 
 void Power::loop(){
+#ifdef CODEE_SIM
+	// Keep the simulated device awake for the whole test run.
+	return;
+#endif
 	if(stopped) return;
 
 	if(activityTime == 0){
@@ -210,6 +214,10 @@ void Power::sleepDeep(){
 }
 
 void Power::powerOff(){
+#ifdef CODEE_SIM
+	printf("[SIM] powerOff() requested - ignored in simulation\n");
+	return;
+#endif
 	auto bl = (BacklightBrightness*) Services.get(Service::Backlight);
 	delete bl;
 

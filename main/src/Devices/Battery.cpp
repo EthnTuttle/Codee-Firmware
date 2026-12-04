@@ -8,6 +8,10 @@
 #include <Util/EfuseMeta.h>
 
 Battery::Battery(ADC& adc) : SleepyThreaded(MeasureIntverval, "Battery", 3 * 1024, 5, 1), adc(adc), refSwitch(PIN_VREF), hysteresis({ 0, 4, 15, 30, 50, 70, 90, 100 }, 3){
+#ifdef CODEE_SIM
+	// No ADC in QEMU: pretend a healthy, fully charged battery for the whole run.
+	return;
+#endif
 	const auto config = [&adc](int pin, adc_cali_handle_t& cali, std::unique_ptr<ADCReader>& reader, bool emaAndMap){
 		adc_unit_t unit;
 		adc_channel_t chan;
@@ -60,6 +64,9 @@ Battery::Battery(ADC& adc) : SleepyThreaded(MeasureIntverval, "Battery", 3 * 102
 }
 
 void Battery::begin(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	start();
 }
 
@@ -77,14 +84,23 @@ const Battery::BattRange& Battery::getRange(){
 }
 
 uint8_t Battery::getPerc() const{
+#ifdef CODEE_SIM
+	return 100;
+#endif
 	return readerBatt->getValue();
 }
 
 Battery::Level Battery::getLevel() const{
+#ifdef CODEE_SIM
+	return Full;
+#endif
 	return (Level) hysteresis.get();
 }
 
 bool Battery::isCharging(){
+#ifdef CODEE_SIM
+	return true;
+#endif
 	switch(EfuseMeta::getRev()){
 		case 0:
 			return false;
@@ -98,10 +114,16 @@ bool Battery::isCharging(){
 }
 
 bool Battery::isShutdown() const{
+#ifdef CODEE_SIM
+	return false;
+#endif
 	return shutdown;
 }
 
 void Battery::calibrate(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	refSwitch.on();
 
 	delayMillis(100);
@@ -127,6 +149,9 @@ void Battery::calibrate(){
 }
 
 void Battery::sample(bool fresh){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(shutdown) return;
 
 	auto oldLevel = getLevel();
@@ -150,6 +175,9 @@ void Battery::sample(bool fresh){
 }
 
 void Battery::sleepyLoop(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(shutdown) return;
 	sample();
 }

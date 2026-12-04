@@ -1,4 +1,5 @@
 #include "ShutdownScreen.h"
+#include "Util/SimLog.h"
 #include "Util/stdafx.h"
 #include "Settings/Settings.h"
 #include "Util/Services.h"
@@ -7,6 +8,7 @@
 #include "Services/BacklightBrightness.h"
 
 ShutdownScreen::ShutdownScreen(){
+	SIM_LOG("screen: Shutdown");
 	const Settings* settings = (Settings*) Services.get(Service::Settings);
 	if(settings == nullptr){
 		return;

@@ -1,0 +1,25 @@
+# Extra Kconfig deltas applied on top of the stock sdkconfig when building the
+# QEMU simulation target (see sim.sh). Nothing here affects hardware builds.
+#
+# The shipping firmware logs over USB-Serial/JTAG, which QEMU does not emulate.
+# Route the console to UART0 instead so the simulator's stdout is useful.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# Boot logs are disabled (level 0) in the stock config; enable them so a
+# simulated boot shows the bootloader and early init.
+CONFIG_BOOTLOADER_LOG_LEVEL=3
+CONFIG_LOG_DEFAULT_LEVEL=2
+
+# The stock firmware is built for QIO flash, which this QEMU release cannot
+# emulate (esp_flash_init_default_chip asserts). Force plain DIO for the sim.
+CONFIG_ESPTOOLPY_FLASH_MODE_AUTO_DETECT=n
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASH_SAMPLE_MODE_STR=y
+
+# Keep the task watchdog armed: a hung UI thread should surface as a reset
+# during a simulated run instead of silently stalling.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10

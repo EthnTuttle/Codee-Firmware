@@ -1,5 +1,6 @@
 #include "GameRunner.h"
 #include "Util/stdafx.h"
+#include "Util/SimLog.h"
 #include "Devices/Battery.h"
 #include "LV_Interface/LVGL.h"
 #include "Games/Game1/Game1.h"
@@ -26,10 +27,14 @@ Games GameRunner::getCurrent(){
 	return currentGameEnum;
 }
 
+static const char* GameNames[] = { "Oily", "PolarSwim", "PingoSnack", "PolarJump", "Dance", "IceBlast" };
+
 void GameRunner::startGame(Games game){
 	endGame();
 
 	if(!Launcher.contains(game)) return;
+
+	SIM_LOG("game: start %s", GameNames[(int) game]);
 
 	LVGL::drawImage(SplashImages[(int) game].splash);
 

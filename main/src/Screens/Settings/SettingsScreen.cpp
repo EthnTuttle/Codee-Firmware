@@ -1,4 +1,5 @@
 #include "SettingsScreen.h"
+#include "Util/SimLog.h"
 #include "Devices/Input.h"
 #include "Util/Services.h"
 #include "Screens/PetScreen/PetScreen.h"
@@ -17,6 +18,7 @@
 
 SettingsScreen::SettingsScreen() : settings(*(Settings*) Services.get(Service::Settings)), backlight(*(BacklightBrightness*) Services.get(Service::Backlight)),
 								   audio(*(ChirpSystem*) Services.get(Service::Audio)), queue(4){
+	SIM_LOG("screen: Settings");
 	buildUI();
 }
 

@@ -5,6 +5,10 @@
 static const char* TAG = "PMW";
 
 PWM::PWM(uint8_t pin, ledc_channel_t channel, bool invertDuty) : pin(pin), channel(channel), invertDuty(invertDuty){
+#ifdef CODEE_SIM
+	// QEMU has no LEDC peripheral; PWM output (buzzer, LEDs, backlight) is a no-op.
+	return;
+#endif
 
 	ledc_timer_config_t ledc_timer = {
 			.speed_mode       = getSpeedMode(channel),
@@ -22,11 +26,17 @@ PWM::PWM(uint8_t pin, ledc_channel_t channel, bool invertDuty) : pin(pin), chann
 }
 
 PWM::~PWM(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	stop();
 	detach();
 }
 
 void PWM::setFreq(uint16_t freq){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(pin == (uint8_t) -1) return;
 
 
@@ -43,6 +53,9 @@ void PWM::setFreq(uint16_t freq){
 }
 
 void PWM::setDuty(uint8_t perc){
+#ifdef CODEE_SIM
+	return;
+#endif
 	attach();
 	uint32_t duty = (FullDuty * perc) / 100;
 	auto group = getSpeedMode(channel);
@@ -51,11 +64,17 @@ void PWM::setDuty(uint8_t perc){
 }
 
 void PWM::stop(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(pin == (uint8_t) -1) return;
 	ledc_stop(getSpeedMode(channel), channel, invertDuty);
 }
 
 void PWM::attach(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(pin == (uint8_t) -1) return;
 	if(attached) return;
 
@@ -75,6 +94,9 @@ void PWM::attach(){
 }
 
 void PWM::detach(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	if(!attached) return;
 	gpio_config_t cfg = {
 			.pin_bit_mask = 1ULL << pin,

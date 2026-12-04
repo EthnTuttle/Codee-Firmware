@@ -1,4 +1,5 @@
 #include "DeathScreen.h"
+#include "Util/SimLog.h"
 #include "Services/StatsManager.h"
 #include "Util/Services.h"
 #include "UIThread.h"
@@ -6,6 +7,7 @@
 #include "Util/stdafx.h"
 
 DeathScreen::DeathScreen() : statsManager((StatsManager*) Services.get(Service::Stats)){
+	SIM_LOG("screen: Death");
 	const auto lvl = std::clamp(statsManager->getLevel()-1, 0, 5);
 	lv_obj_set_style_bg_image_src(*this, BgPaths[lvl], 0);
 

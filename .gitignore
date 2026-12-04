@@ -7,3 +7,6 @@ sdkconfig*
 !sdkconfig
 
 spiffs.bin
+build-sim/
+tests/host/build/
+dependencies.lock

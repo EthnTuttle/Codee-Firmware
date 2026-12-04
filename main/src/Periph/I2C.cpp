@@ -5,6 +5,11 @@
 #include <cstring>
 
 I2C::I2C(i2c_port_t port, gpio_num_t sda, gpio_num_t scl) : port(port){
+#ifdef CODEE_SIM
+	// QEMU does not emulate the I2C controller/devices. Calls succeed but
+	// return zeroed data, which the RTC/Time layer already tolerates.
+	return;
+#endif
 	i2c_config_t cfg = {
 		.mode = I2C_MODE_MASTER,
 		.sda_io_num = sda,
@@ -20,6 +25,9 @@ I2C::I2C(i2c_port_t port, gpio_num_t sda, gpio_num_t scl) : port(port){
 }
 
 I2C::~I2C(){
+#ifdef CODEE_SIM
+	return;
+#endif
 	ESP_ERROR_CHECK(i2c_driver_delete(port));
 }
 
@@ -34,6 +42,9 @@ void I2C::scan(TickType_t timeout){
 }
 
 esp_err_t I2C::probe(uint8_t addr, TickType_t timeout){
+#ifdef CODEE_SIM
+	return ESP_FAIL;
+#endif
 	std::lock_guard lock(mut);
 
 	auto cmd = i2c_cmd_link_create();
@@ -46,6 +57,9 @@ esp_err_t I2C::probe(uint8_t addr, TickType_t timeout){
 }
 
 esp_err_t I2C::write(uint8_t addr, const uint8_t* data, size_t size, TickType_t wait){
+#ifdef CODEE_SIM
+	return ESP_OK;
+#endif
 	std::lock_guard lock(mut);
 	return i2c_master_write_to_device(port, addr, data, size, wait);
 }
@@ -60,6 +74,10 @@ esp_err_t I2C::write(uint8_t addr, std::initializer_list<uint8_t> data, TickType
 }
 
 esp_err_t I2C::read(uint8_t addr, uint8_t* data, size_t size, TickType_t wait){
+#ifdef CODEE_SIM
+	memset(data, 0, size);
+	return ESP_OK;
+#endif
 	std::lock_guard lock(mut);
 	return i2c_master_read_from_device(port, addr, data, size, wait);
 }
@@ -69,6 +87,10 @@ esp_err_t I2C::read(uint8_t addr, uint8_t& data, TickType_t wait){
 }
 
 esp_err_t I2C::write_read(uint8_t addr, const uint8_t* wbuf, size_t wsize, uint8_t* rbuf, size_t rsize, TickType_t wait){
+#ifdef CODEE_SIM
+	memset(rbuf, 0, rsize);
+	return ESP_OK;
+#endif
 	std::lock_guard lock(mut);
 	return i2c_master_write_read_device(port, addr, wbuf, wsize, rbuf, rsize, wait);
 }
